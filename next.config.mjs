@@ -35,6 +35,15 @@ const securityHeaders = [
   },
 ];
 
+// El Supabase de Picnic, el único origen de fotos permitido.
+const hostSupabase = (() => {
+  try {
+    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+  } catch {
+    return null;
+  }
+})();
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: {
@@ -58,9 +67,19 @@ const nextConfig = {
     deviceSizes: [640, 1080, 1920],
     imageSizes: [96, 256, 384],
     remotePatterns: [
-      { protocol: "https", hostname: "img.youtube.com" },
-      { protocol: "https", hostname: "i.ytimg.com" },
-      { protocol: "https", hostname: "*.supabase.co" },
+      // Sólo el Supabase de Picnic y sin "?…". Con "*.supabase.co" cualquiera
+      // podía pasar fotos ajenas por acá y gastar el cupo de Vercel. Las
+      // miniaturas de YouTube van sin optimizar: no necesitan permiso.
+      ...(hostSupabase
+        ? [
+            {
+              protocol: "https",
+              hostname: hostSupabase,
+              pathname: "/storage/v1/object/public/**",
+              search: "",
+            },
+          ]
+        : []),
     ],
   },
 };
