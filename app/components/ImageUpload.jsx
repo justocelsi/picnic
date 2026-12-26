@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { achicarImagen, extensionDe } from '@/lib/achicarImagen';
 import { supabase } from '@/lib/supabase';
 
 /**
@@ -37,19 +38,24 @@ export default function ImageUpload({
     e.target.value = ''; // permite re-seleccionar el mismo archivo
     if (!file) return;
 
-    if (file.size > maxSizeMB * 1024 * 1024) {
-      setError(`Archivo muy grande (máx ${maxSizeMB}MB)`);
-      return;
-    }
     setError('');
     setUploading(true);
 
-    const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+    // Se achica antes de medirla: una foto de celular de 8 MB queda en cientos
+    // de KB y pasa el límite sin que haya que editarla a mano.
+    const foto = await achicarImagen(file);
+    if (foto.size > maxSizeMB * 1024 * 1024) {
+      setError(`Archivo muy grande (máx ${maxSizeMB}MB)`);
+      setUploading(false);
+      return;
+    }
+
+    const ext = extensionDe(foto.type) ?? (file.name.split('.').pop() || 'bin').toLowerCase();
     const name = `${folder}/${crypto.randomUUID()}.${ext}`;
 
     const { error: upErr } = await supabase.storage
       .from(BUCKET)
-      .upload(name, file, { upsert: false, contentType: file.type });
+      .upload(name, foto, { upsert: false, contentType: foto.type, cacheControl: '31536000' });
 
     if (upErr) {
       setError(upErr.message || 'Error al subir');

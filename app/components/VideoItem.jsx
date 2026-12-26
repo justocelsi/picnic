@@ -47,6 +47,9 @@ function VideoItem({ videoData }) {
             onError={handleImgError}
             width={1280}
             height={720}
+            // La miniatura ya viene liviana de YouTube: pasarla por el
+            // optimizador sólo gastaba el cupo de Vercel.
+            unoptimized
             sizes="(max-width: 700px) 100vw, 320px"
           />
         ) : (

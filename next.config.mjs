@@ -51,6 +51,12 @@ const nextConfig = {
   // Permitir imágenes de YouTube (thumbnails) y Supabase Storage a través
   // de next/image, que requiere whitelist explícita por seguridad.
   images: {
+    // Cada copia achicada se guarda 31 días en vez de 4 horas: rehacerlas todo
+    // el tiempo agotó el cupo gratis de Vercel el 18/11/2026, que comparten
+    // todas las webs. Es seguro: cada foto se sube con un nombre único.
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+    deviceSizes: [640, 1080, 1920],
+    imageSizes: [96, 256, 384],
     remotePatterns: [
       { protocol: "https", hostname: "img.youtube.com" },
       { protocol: "https", hostname: "i.ytimg.com" },
